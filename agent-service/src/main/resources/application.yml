@@ -1,0 +1,27 @@
+spring:
+  config:
+    import: optional:file:.env[.properties]
+  application:
+    name: agent-service
+server:
+  port: ${AGENT_SERVICE_PORT:8084}
+banking:
+  account:
+    url: ${ACCOUNT_SERVICE_URL:http://localhost:8082}
+  transaction:
+    url: ${TRANSACTION_SERVICE_URL:http://localhost:8083}
+  jwt:
+    secret: ${JWT_SECRET:your-very-long-random-secret-key-at-least-32-characters-please-change-this}
+rag:
+  service-token: ${RAG_SERVICE_TOKEN:}
+eureka:
+  instance:
+    prefer-ip-address: true
+  client:
+    service-url:
+      defaultZone: ${EUREKA_SERVER_URL:${EUREKA_URI:http://localhost:8761/eureka/}}
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info

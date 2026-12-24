@@ -1,0 +1,43 @@
+services:
+  rag-postgres:
+    image: pgvector/pgvector:pg16
+    profiles: ["rag"]
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-bankmind_rag}
+      POSTGRES_USER: ${POSTGRES_USER:-bankmind}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    ports: ["5432:5432"]
+    volumes: ["rag-postgres-data:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-bankmind} -d ${POSTGRES_DB:-bankmind_rag}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    mem_limit: 1g
+  rag-service:
+    build: ./rag-service
+    profiles: ["rag"]
+    environment:
+      POSTGRES_HOST: rag-postgres
+      POSTGRES_PORT: 5432
+      POSTGRES_DB: ${POSTGRES_DB:-bankmind_rag}
+      POSTGRES_USER: ${POSTGRES_USER:-bankmind}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      EUREKA_SERVER_URL: ${EUREKA_SERVER_URL:-http://host.docker.internal:8761/eureka/}
+      RAG_SERVICE_PORT: 8085
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
+      RAG_SERVICE_TOKEN: ${RAG_SERVICE_TOKEN:?Set RAG_SERVICE_TOKEN in .env}
+      EMBEDDING_PROVIDER: ${EMBEDDING_PROVIDER:-local}
+      EMBEDDING_MODEL: ${EMBEDDING_MODEL:-all-MiniLM-L6-v2}
+      EMBEDDING_DIMENSIONS: ${EMBEDDING_DIMENSIONS:-384}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      RAG_SEED_ENABLED: ${RAG_SEED_ENABLED:-true}
+      RAG_SEED_PATH: /knowledge-base
+    ports: ["8085:8085"]
+    volumes: ["./knowledge-base:/knowledge-base:ro"]
+    depends_on:
+      rag-postgres:
+        condition: service_healthy
+    mem_limit: 2g
+volumes:
+  rag-postgres-data:

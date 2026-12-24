@@ -1,0 +1,25 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:test;MODE=PostgreSQL;DB_CLOSE_DELAY=-1
+    username: sa
+    password:
+  flyway:
+    enabled: false
+rag:
+  jwt-secret: 12345678901234567890123456789012
+  service-token: test-service-token-with-at-least-32-characters
+  embedding-provider: local
+  embedding-model: all-MiniLM-L6-v2
+  embedding-dimensions: 384
+  embedding-base-url: http://localhost:11434
+  embedding-api-key: ""
+  chunk-size: 500
+  chunk-overlap: 100
+  max-bytes: 5242880
+  max-characters: 1000000
+  max-chunks: 1000
+  top-k: 5
+  minimum-score: 0.0
+  worker-enabled: false
+  seed-enabled: false
+  seed-path: .

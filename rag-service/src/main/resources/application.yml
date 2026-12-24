@@ -1,0 +1,53 @@
+server:
+  port: ${RAG_SERVICE_PORT:8085}
+spring:
+  application:
+    name: rag-service
+  config:
+    import: optional:file:.env[.properties]
+  datasource:
+    url: jdbc:postgresql://${POSTGRES_HOST:localhost}:${POSTGRES_PORT:5432}/${POSTGRES_DB:bankmind_rag}
+    username: ${POSTGRES_USER}
+    password: ${POSTGRES_PASSWORD}
+    hikari:
+      maximum-pool-size: 5
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    placeholders:
+      dimensions: ${EMBEDDING_DIMENSIONS:384}
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 6MB
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_SERVER_URL:http://localhost:8761/eureka/}
+  instance:
+    prefer-ip-address: true
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+rag:
+  jwt-secret: ${JWT_SECRET}
+  service-token: ${RAG_SERVICE_TOKEN}
+  embedding-provider: ${EMBEDDING_PROVIDER:local}
+  embedding-model: ${EMBEDDING_MODEL:all-MiniLM-L6-v2}
+  embedding-dimensions: ${EMBEDDING_DIMENSIONS:384}
+  embedding-base-url: ${EMBEDDING_BASE_URL:http://localhost:11434}
+  embedding-api-key: ${OPENAI_API_KEY:}
+  chunk-size: ${RAG_CHUNK_SIZE:500}
+  chunk-overlap: ${RAG_CHUNK_OVERLAP:100}
+  max-bytes: 5242880
+  max-characters: 1000000
+  max-chunks: 1000
+  top-k: ${RAG_TOP_K:5}
+  minimum-score: ${RAG_MIN_SCORE:0.0}
+  worker-enabled: ${RAG_WORKER_ENABLED:true}
+  seed-enabled: ${RAG_SEED_ENABLED:false}
+  seed-path: ${RAG_SEED_PATH:../knowledge-base}

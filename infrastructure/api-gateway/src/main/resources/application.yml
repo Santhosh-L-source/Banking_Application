@@ -1,0 +1,46 @@
+spring:
+  application:
+    name: api-gateway
+  cloud:
+    gateway:
+      server:
+        webflux:
+          default-filters:
+            - DedupeResponseHeader=Access-Control-Allow-Origin Access-Control-Allow-Credentials RETAIN_FIRST
+          globalcors:
+            cors-configurations:
+              '[/**]':
+                allowedOriginPatterns: "*"
+                allowedMethods: "*"
+                allowedHeaders: "*"
+          routes:
+            - id: auth-service
+              uri: lb://auth-service
+              predicates:
+                - Path=/api/login,/api/signup,/api/me,/api/refresh,/api/forgot-password,/api/reset-password,/api/users/**
+            - id: account-service
+              uri: lb://account-service
+              predicates:
+                - Path=/accounts/**,/cards/**
+            - id: transaction-service
+              uri: lb://transaction-service
+              predicates:
+                - Path=/transactions/**,/transcations/**
+            - id: agent-service
+              uri: lb://agent-service
+              predicates:
+                - Path=/api/agent/**
+            - id: rag-service
+              uri: lb://rag-service
+              predicates:
+                - Path=/api/rag/**
+
+server:
+  port: 8080
+
+eureka:
+  instance:
+    prefer-ip-address: true
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URI:http://localhost:8761/eureka}

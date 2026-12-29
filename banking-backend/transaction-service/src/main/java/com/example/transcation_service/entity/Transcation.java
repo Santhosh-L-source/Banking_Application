@@ -17,8 +17,8 @@ public class Transcation {
 
     private Long toAccountId;
 
-    @Column(nullable = false)
-    private Double amount;
+    @Column(nullable = false, precision = 19, scale = 2)
+    private java.math.BigDecimal amount;
 
     @Column(nullable = false)
     private String type;

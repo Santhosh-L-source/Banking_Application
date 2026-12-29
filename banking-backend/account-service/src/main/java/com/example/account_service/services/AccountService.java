@@ -19,7 +19,7 @@ public class AccountService
         account.setUserId(request.getUserId());
         account.setAccountType(request.getAccountType());
         account.setAccountNumber(generateAccountNumber());
-        account.setBalance(0.0);
+        account.setBalance(java.math.BigDecimal.ZERO);
         account.setStatus("Active");
         account.setCreatedAt(LocalDateTime.now());
         return accountRepository.save(account);
@@ -29,7 +29,7 @@ public class AccountService
         return accountRepository.findById(accountId)
                 .orElseThrow(()->new RuntimeException("Account Not Found"));
     }
-    public Double getBalance(Long accountId)
+    public java.math.BigDecimal getBalance(Long accountId)
     {
         Account account=accountRepository.findById(accountId)
                 .orElseThrow(()->new RuntimeException("Account Not Found"));
@@ -52,7 +52,7 @@ public class AccountService
     private String generateAccountNumber()
     {
         Random random=new Random();
-        long num=1000000000L+(long)(random.nextDouble()*900000000L);
+        long num=1000000000L+random.nextLong(900000000L);
         return String.valueOf(num);
     }
 
@@ -75,11 +75,12 @@ public class AccountService
     }
 
     @org.springframework.transaction.annotation.Transactional
-    public void transferFunds(Long fromAccountId, String toAccountNumber, Double amount)
+    public void transferFunds(Long fromAccountId, String toAccountNumber, java.math.BigDecimal amount)
     {
-        if (amount == null || amount <= 0) {
+        if (amount == null || amount.signum() <= 0) {
             throw new IllegalArgumentException("Transfer amount must be positive");
         }
+        amount = amount.setScale(2, java.math.RoundingMode.UNNECESSARY);
         Account toMeta = accountRepository.findByAccountNumber(toAccountNumber)
                 .orElseThrow(() -> new RuntimeException("Recipient Account Not Found: " + toAccountNumber));
         if (fromAccountId.equals(toMeta.getId())) {
@@ -100,42 +101,46 @@ public class AccountService
         if ("BLOCKED".equalsIgnoreCase(from.getStatus()) || "CLOSED".equalsIgnoreCase(from.getStatus())) {
             throw new IllegalStateException("Source account is " + from.getStatus());
         }
-        if (from.getBalance() < amount) {
+        requireActive(to);
+        if (from.getBalance().compareTo(amount) < 0) {
             throw new IllegalStateException("Insufficient balance");
         }
-        from.setBalance(from.getBalance() - amount);
-        to.setBalance(to.getBalance() + amount);
+        from.setBalance(from.getBalance().subtract(amount));
+        to.setBalance(to.getBalance().add(amount));
         accountRepository.save(from);
         accountRepository.save(to);
     }
 
     @org.springframework.transaction.annotation.Transactional
-    public Account credit(Long accountId, Double amount)
+    public Account credit(Long accountId, java.math.BigDecimal amount)
     {
-        if (amount == null || amount <= 0) {
+        if (amount == null || amount.signum() <= 0) {
             throw new IllegalArgumentException("Credit amount must be positive");
         }
+        amount = amount.setScale(2, java.math.RoundingMode.UNNECESSARY);
         Account account = accountRepository.findByIdForUpdate(accountId)
                 .orElseThrow(() -> new RuntimeException("Account Not Found"));
-        account.setBalance(account.getBalance() + amount);
+        requireActive(account);
+        account.setBalance(account.getBalance().add(amount));
         return accountRepository.save(account);
     }
 
     @org.springframework.transaction.annotation.Transactional
-    public Account debit(Long accountId, Double amount)
+    public Account debit(Long accountId, java.math.BigDecimal amount)
     {
-        if (amount == null || amount <= 0) {
+        if (amount == null || amount.signum() <= 0) {
             throw new IllegalArgumentException("Debit amount must be positive");
         }
+        amount = amount.setScale(2, java.math.RoundingMode.UNNECESSARY);
         Account account = accountRepository.findByIdForUpdate(accountId)
                 .orElseThrow(() -> new RuntimeException("Account Not Found"));
         if ("BLOCKED".equalsIgnoreCase(account.getStatus()) || "CLOSED".equalsIgnoreCase(account.getStatus())) {
             throw new IllegalStateException("Account is " + account.getStatus());
         }
-        if (account.getBalance() < amount) {
+        if (account.getBalance().compareTo(amount) < 0) {
             throw new IllegalStateException("Insufficient balance");
         }
-        account.setBalance(account.getBalance() - amount);
+        account.setBalance(account.getBalance().subtract(amount));
         return accountRepository.save(account);
     }
 
@@ -158,5 +163,10 @@ public class AccountService
     public java.util.List<Account> getAllAccounts()
     {
         return accountRepository.findAll();
+    }
+    private static void requireActive(Account account) {
+        if (!"ACTIVE".equalsIgnoreCase(account.getStatus())) {
+            throw new IllegalStateException("Account must be active");
+        }
     }
 }

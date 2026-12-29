@@ -19,8 +19,8 @@ public class Account
     private String accountNumber;
     @Column(nullable = false)
     private String accountType;
-    @Column(nullable = false)
-    private Double balance;
+    @Column(nullable = false, precision = 19, scale = 2)
+    private java.math.BigDecimal balance;
     @Column(nullable = false)
     private String status;
     @Column(nullable = false)

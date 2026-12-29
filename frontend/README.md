@@ -1,6 +1,6 @@
 # BankMind-AI Frontend
 
-React + TypeScript + Vite frontend for **BankMind-AI — Intelligent Multi-Agent Banking Platform**.
+React + JavaScript + JSX + Vite frontend for **BankMind-AI — Intelligent Multi-Agent Banking Platform**.
 
 ## Prerequisites
 
@@ -34,13 +34,6 @@ npm test
 
 ```bash
 npm run build
-```
-
-## Docker Build & Run
-
-```bash
-docker build -t bankmind-frontend .
-docker run -p 3000:80 bankmind-frontend
 ```
 
 ## Backend Contract Notes

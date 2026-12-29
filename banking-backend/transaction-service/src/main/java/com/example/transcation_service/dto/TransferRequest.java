@@ -7,6 +7,6 @@ public class TransferRequest {
     private Long fromAccountId;
     private Long toAccountId;
     private String toAccountNumber;
-    private Double amount;
+    private java.math.BigDecimal amount;
 }
 

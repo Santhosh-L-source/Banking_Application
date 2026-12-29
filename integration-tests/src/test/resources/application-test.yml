@@ -1,0 +1,5 @@
+bankmind:
+  gateway-url: ${BANKMIND_GATEWAY_URL:http://localhost:8080}
+  eureka-url: ${BANKMIND_EUREKA_URL:http://localhost:8761/eureka/apps}
+  database-isolated: ${BANKMIND_E2E_DATABASE_ISOLATED:false}
+  live-llm-enabled: ${BANKMIND_LIVE_LLM_ENABLED:false}

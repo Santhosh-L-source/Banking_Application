@@ -28,17 +28,17 @@ public class TranscationService {
     public TranscationService(
             RestClient.Builder restClientBuilder,
             @Value("${services.account.url:http://localhost:8082}") String accountServiceUrl) {
-        this.restClient = restClientBuilder.build();
+        this.restClient = restClientBuilder.requestFactory(com.example.transcation_service.idempotency.AccountRequestFactory.create()).build();
         this.accountServiceUrl = accountServiceUrl;
     }
 
-    private record AccountDto(Long id, String accountNumber, Double balance, String status) {}
+    private record AccountDto(Long id, String accountNumber, java.math.BigDecimal balance, String status) {}
 
     public Transcation deposit(DepositRequest request) {
         if (request.getAccountId() == null) {
             throw new RuntimeException("Account ID is required");
         }
-        if (request.getAmount() == null || request.getAmount() <= 0) {
+        if (request.getAmount() == null || request.getAmount().signum() <= 0) {
             throw new RuntimeException("Deposit Amount must be greater than 0");
         }
         callAccountCreditOrDebit(request.getAccountId(), "credit", request.getAmount());
@@ -57,7 +57,7 @@ public class TranscationService {
         if (request.getAccountId() == null) {
             throw new RuntimeException("Account ID is required");
         }
-        if (request.getAmount() == null || request.getAmount() <= 0) {
+        if (request.getAmount() == null || request.getAmount().signum() <= 0) {
             throw new RuntimeException("Withdraw Amount must be greater than 0");
         }
         callAccountCreditOrDebit(request.getAccountId(), "debit", request.getAmount());
@@ -77,7 +77,7 @@ public class TranscationService {
         if (request.getFromAccountId() == null || (request.getToAccountId() == null && !hasToNumber)) {
             throw new RuntimeException("From account ID and recipient account ID or number are required");
         }
-        if (request.getAmount() == null || request.getAmount() <= 0) {
+        if (request.getAmount() == null || request.getAmount().signum() <= 0) {
             throw new RuntimeException("Transfer Amount must be greater than 0");
         }
         Long resolvedToAccountId;
@@ -118,7 +118,7 @@ public class TranscationService {
         return transcationRepository.save(transcation);
     }
 
-    private void callAccountCreditOrDebit(Long accountId, String operation, Double amount) {
+    private void callAccountCreditOrDebit(Long accountId, String operation, java.math.BigDecimal amount) {
         try {
             restClient.post()
                     .uri(accountServiceUrl + "/accounts/{accountId}/" + operation + "?amount={amount}",

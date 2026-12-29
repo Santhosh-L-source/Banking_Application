@@ -1,5 +1,7 @@
 # BankMind-AI
 
+Improvement 02 is in progress. [Phase 02.2 request idempotency](docs/testing/phase-02-2-idempotency.md) adds durable request reservation. Account operation recovery remains deferred to Phase 02.3.
+
 Multi-service banking demo with LangChain4j agents and a separate LangChain4j + PostgreSQL/pgvector knowledge service. Policies under `knowledge-base/` are fictional demonstration content, not banking regulations.
 
 ## Architecture
@@ -50,7 +52,7 @@ Admin management endpoints: `GET/POST /api/rag/documents`, `GET/DELETE /api/rag/
 
 ## Verification
 
-- Frontend: `cd frontend && npm.cmd run build -- --configLoader runner`.
+- Frontend: `cd frontend && npm.cmd run build`.
 - Frontend tests: `cd frontend && npm.cmd test`.
 - Agent Service: `cd agent-service && .\mvnw.cmd test`.
 - RAG Service: `cd rag-service && .\mvnw.cmd test`.
@@ -61,3 +63,7 @@ Admin management endpoints: `GET/POST /api/rag/documents`, `GET/DELETE /api/rag/
 Only public, active, successfully indexed, effective document versions are eligible for retrieval. Retrieval audits store counts and latency, not query or customer content. Uploads are size-limited and checked for common secrets/PII patterns; this is a safety screen, not a substitute for administrator review. Never upload customer records. The agent does not authorize or execute money movement. Current hybrid routing coordinates tools and knowledge; a deterministic withdrawal/minimum-balance simulator and the complete Testcontainers/evaluation suite remain future work. Retrieval score defaults to zero until measured against the provided evaluation set.
 
 The Agent Service retains existing account and transaction REST clients. Their service authorization behavior is inherited from the existing project and requires separate hardening before production deployment.
+
+## Integration testing
+
+See `docs/testing/integration-testing.md` for the service map, environment requirements, PowerShell commands and current verification limits. The isolated database checks are in `integration-tests` and require Docker Desktop. Full-system writes require dedicated databases configured for every service. Never point write tests at a development database.

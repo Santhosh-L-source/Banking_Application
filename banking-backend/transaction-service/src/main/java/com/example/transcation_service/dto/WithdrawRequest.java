@@ -5,6 +5,6 @@ import lombok.Data;
 @Data
 public class WithdrawRequest {
     private Long accountId;
-    private Double amount;
+    private java.math.BigDecimal amount;
 }
 

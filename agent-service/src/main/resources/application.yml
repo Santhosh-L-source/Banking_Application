@@ -3,6 +3,12 @@ spring:
     import: optional:file:.env[.properties]
   application:
     name: agent-service
+  ai:
+    groq:
+      api-key: ${GROQ_API_KEY:}
+      base-url: https://api.groq.com/openai/v1
+      model: ${GROQ_MODEL:llama-3.3-70b-versatile}
+      temperature: 0.2
 server:
   port: ${AGENT_SERVICE_PORT:8084}
 banking:

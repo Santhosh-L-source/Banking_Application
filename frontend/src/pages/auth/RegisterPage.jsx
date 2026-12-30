@@ -71,6 +71,14 @@ export function RegisterPage() {
               {errors.password && (<p className="mt-1 text-xs text-destructive">{errors.password.message}</p>)}
             </div>
 
+            <div>
+              <label htmlFor="confirmPassword" className="mb-1.5 block text-sm font-medium">
+                Confirm Password
+              </label>
+              <Input id="confirmPassword" type="password" placeholder="Re-enter your password" {...register('confirmPassword')}/>
+              {errors.confirmPassword && (<p className="mt-1 text-xs text-destructive">{errors.confirmPassword.message}</p>)}
+            </div>
+
             <Button type="submit" variant="accent" className="w-full" disabled={isSubmitting}>
               {isSubmitting ? 'Creating account...' : 'Create Account'}
             </Button>

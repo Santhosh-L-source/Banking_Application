@@ -25,6 +25,19 @@ describe('Authentication & Routing', () => {
         expect(await screen.findByText(/full name must be at least 2 characters/i)).toBeInTheDocument();
         expect(screen.getByText(/enter a valid email address/i)).toBeInTheDocument();
         expect(screen.getByText(/password must be at least 6 characters/i)).toBeInTheDocument();
+        expect(screen.getByText(/confirm your password/i)).toBeInTheDocument();
+    });
+    it('validates matching passwords on registration', async () => {
+        const user = userEvent.setup();
+        render(<MemoryRouter>
+        <RegisterPage />
+      </MemoryRouter>);
+        await user.type(screen.getByLabelText(/full name/i), 'Santhosh L');
+        await user.type(screen.getByLabelText(/email address/i), 'santhosh@example.com');
+        await user.type(screen.getByLabelText(/^password$/i), 'secret123');
+        await user.type(screen.getByLabelText(/confirm password/i), 'different123');
+        await user.click(screen.getByRole('button', { name: /create account/i }));
+        expect(await screen.findByText(/passwords do not match/i)).toBeInTheDocument();
     });
     it('redirects unauthenticated users from protected routes to /login', () => {
         useAuthStore.getState().logout();

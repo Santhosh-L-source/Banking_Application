@@ -1,48 +1,85 @@
 spring:
   application:
     name: api-gateway
+
   data:
     redis:
-      url: ${REDIS_URL:redis://localhost:6379}
+      url: ${REDIS_URL}
+
   cloud:
     gateway:
       server:
         webflux:
           default-filters:
             - DedupeResponseHeader=Access-Control-Allow-Origin Access-Control-Allow-Credentials RETAIN_FIRST
-            - name: RequestRateLimiter
-              args:
-                key-resolver: "#{@userOrIpKeyResolver}"
-                redis-rate-limiter.replenishRate: 5
-                redis-rate-limiter.burstCapacity: 10
-                redis-rate-limiter.requestedTokens: 1
+
           globalcors:
             cors-configurations:
               '[/**]':
                 allowedOriginPatterns: "*"
                 allowedMethods: "*"
                 allowedHeaders: "*"
+
           routes:
             - id: auth-service
               uri: lb://auth-service
               predicates:
                 - Path=/api/login,/api/signup,/api/me,/api/refresh,/api/forgot-password,/api/reset-password,/api/users/**
+              filters:
+                - name: RequestRateLimiter
+                  args:
+                    key-resolver: "#{@userOrIpKeyResolver}"
+                    redis-rate-limiter.replenishRate: 2
+                    redis-rate-limiter.burstCapacity: 5
+                    redis-rate-limiter.requestedTokens: 1
+
             - id: account-service
               uri: lb://account-service
               predicates:
                 - Path=/accounts/**,/cards/**
+              filters:
+                - name: RequestRateLimiter
+                  args:
+                    key-resolver: "#{@userOrIpKeyResolver}"
+                    redis-rate-limiter.replenishRate: 5
+                    redis-rate-limiter.burstCapacity: 10
+                    redis-rate-limiter.requestedTokens: 1
+
             - id: transaction-service
               uri: lb://transaction-service
               predicates:
                 - Path=/transactions/**,/transcations/**
+              filters:
+                - name: RequestRateLimiter
+                  args:
+                    key-resolver: "#{@userOrIpKeyResolver}"
+                    redis-rate-limiter.replenishRate: 2
+                    redis-rate-limiter.burstCapacity: 5
+                    redis-rate-limiter.requestedTokens: 1
+
             - id: agent-service
               uri: lb://agent-service
               predicates:
                 - Path=/api/agent/**
+              filters:
+                - name: RequestRateLimiter
+                  args:
+                    key-resolver: "#{@userOrIpKeyResolver}"
+                    redis-rate-limiter.replenishRate: 1
+                    redis-rate-limiter.burstCapacity: 3
+                    redis-rate-limiter.requestedTokens: 1
+
             - id: rag-service
               uri: lb://rag-service
               predicates:
                 - Path=/api/rag/**
+              filters:
+                - name: RequestRateLimiter
+                  args:
+                    key-resolver: "#{@userOrIpKeyResolver}"
+                    redis-rate-limiter.replenishRate: 2
+                    redis-rate-limiter.burstCapacity: 5
+                    redis-rate-limiter.requestedTokens: 1
 
 server:
   port: 8080
